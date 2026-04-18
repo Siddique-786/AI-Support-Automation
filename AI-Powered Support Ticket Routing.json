@@ -1,0 +1,509 @@
+{
+  "name": "AI-Powered Support Ticket Routing",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "9b083f49-b425-496d-8f5e-41ebd98361ad",
+      "name": "OpenAI Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        984,
+        528
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "BTacCiILRcl3ZJ8n",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['URGENCY '] }}",
+                    "rightValue": "High",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "803bb321-f91a-434b-a7c1-ed7188bcb46d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "high"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "default/low"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "id": "de600e59-1eae-4868-99ed-e4b1037c0b21",
+      "name": "Route by Urgency",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1488,
+        304
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "formTitle": "VIP Support Auto-Resolver",
+        "formDescription": "Submit your issue and get instant AI-powered assistance",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "User Email",
+              "fieldName": "userEmail",
+              "placeholder": "your.email@example.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Issue Description",
+              "fieldType": "textarea",
+              "fieldName": "issueDescription",
+              "placeholder": "Describe your issue in detail...",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "45d52a84-8526-4dd3-b72f-af6fcfce5558",
+      "name": "VIP Support Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        240,
+        304
+      ],
+      "webhookId": "8b42dd6d-8528-48a2-80de-256f62224879"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.issueDescription }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "category",
+              "description": "Classify the issue into one of these categories: Billing, Technical, or Account",
+              "required": true
+            },
+            {
+              "name": "urgency",
+              "description": "Determine the urgency level: High (urgent, blocking work), Medium (important but not blocking), or Low (general inquiry)",
+              "required": true
+            },
+            {
+              "name": "sentiment",
+              "description": "Classify the user emotion: Angry, Panicked, Neutral, or Happy",
+              "required": true
+            },
+            {
+              "name": "suggested_fix",
+              "description": "Generate a 2-sentence troubleshooting tip based on the specific issue described",
+              "required": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b5010e49-540b-4fa9-aeca-9a050f2ae84a",
+      "name": "Extract Support Data",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        912,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1S45OrPG4FZy3JrqTNpIrIFnGp3WlwqhpZ6q7A4QDMso",
+          "mode": "list",
+          "cachedResultName": "Support ticket automation ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1S45OrPG4FZy3JrqTNpIrIFnGp3WlwqhpZ6q7A4QDMso/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1S45OrPG4FZy3JrqTNpIrIFnGp3WlwqhpZ6q7A4QDMso/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "EMAIL": "={{ $('Add Timestamp').item.json.userEmail }}",
+            "ISSUE": "={{ $('Add Timestamp').item.json.issueDescription }}",
+            "SENTIMENT": "={{ $json.output.sentiment }}",
+            "SUGGESTED_FIX": "={{ $json.output.suggested_fix }}",
+            "TICKET_ID": "={{ $('Add Timestamp').item.json.ticket_id }}",
+            "TIMESTAMP": "={{ $('Add Timestamp').item.json.timestamp }}",
+            "URGENCY ": "={{ $json.output.urgency }}",
+            "CATEGORY ": "={{ $json.output.category }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "EMAIL",
+              "displayName": "EMAIL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ISSUE",
+              "displayName": "ISSUE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CATEGORY ",
+              "displayName": "CATEGORY ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "URGENCY ",
+              "displayName": "URGENCY ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SENTIMENT",
+              "displayName": "SENTIMENT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SUGGESTED_FIX",
+              "displayName": "SUGGESTED_FIX",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TICKET_ID",
+              "displayName": "TICKET_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TIMESTAMP",
+              "displayName": "TIMESTAMP",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "953a8918-2407-4524-8f11-944cc8f9cf5a",
+      "name": "Log to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1264,
+        304
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eoOZkYIv7CTw3sYl",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ticket_id",
+              "name": "ticket_id",
+              "value": "=TKT-{{ Math.floor(Math.random() * 90000) + 10000 }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "19b4c5d2-09ce-4391-a43d-990f71d93ce9",
+      "name": "Generate Ticket ID",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        464,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "outputFieldName": "timestamp",
+        "options": {
+          "includeInputFields": true
+        }
+      },
+      "id": "5ce6aaae-60e1-4294-b075-061cca5090a0",
+      "name": "Add Timestamp",
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        688,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "siddique7111@gmail.com",
+        "subject": "=[{{ $json.ticket_id }}] 🚨 High Priority Ticket Routed",
+        "message": "=<h2>🚨 HIGH PRIORITY TICKET ALERT</h2><p><strong>Ticket ID:</strong> {{ $json.ticket_id }}</p><p><strong>User Email:</strong> {{ $json.userEmail }}</p><p><strong>Category:</strong> {{ $json.output.category }}</p><p><strong>Sentiment:</strong> {{ $json.output.sentiment }}</p><p><strong>Issue Description:</strong></p><p>{{ $json.issueDescription }}</p>",
+        "options": {}
+      },
+      "id": "45c8bb67-b8ee-49e8-a105-177b0d1f5c9d",
+      "name": "Technical Team Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1712,
+        208
+      ],
+      "webhookId": "e1e8b234-cf40-49ef-81e8-4e2f63f009e5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5aVWaQAeVunbgYCh",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('VIP Support Form').item.json.userEmail }}",
+        "subject": "= Your Ticket Has Been{{ $('Log to Google Sheets').item.json.SUGGESTED_FIX }} Routed to Priority Technical Team",
+        "message": "=<h2>Your Support Ticket Has Been Routed</h2><p>Dear Customer,</p><p><strong>Ticket ID:</strong> {{ $json.ticket_id }}</p><p>Your ticket regarding <strong>{{ $json.issueDescription }}</strong> has been routed to our Priority Technical Team.</p><p>Our team will contact you shortly to resolve this matter.</p><p>Best regards,<br>VIP Support Team</p>",
+        "options": {}
+      },
+      "id": "c63e3c2c-0b04-4fb9-b815-c67e6ce5c033",
+      "name": "User Confirmation (High)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1936,
+        208
+      ],
+      "webhookId": "58f8a9c8-842f-41f1-9146-9b7ba59a952f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5aVWaQAeVunbgYCh",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('VIP Support Form').item.json.userEmail }}",
+        "subject": "= We Have Received Your Ticket{{ $('Log to Google Sheets').item.json.SUGGESTED_FIX }}",
+        "message": "=<h2>Thank You for Contacting Support</h2><p>Dear Customer,</p><p><strong>Ticket ID:</strong> {{ $json.ticket_id }}</p><p>We have received your ticket. AI suggested fix: {{ $json.output.suggested_fix }}</p><p>If this does not resolve your issue, our team will follow up with you shortly.</p><p>Best regards,<br>Support Team</p>",
+        "options": {}
+      },
+      "id": "c502f79f-c271-4e23-b075-f211633f8c91",
+      "name": "Instant Response (Low/Medium)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1712,
+        400
+      ],
+      "webhookId": "b2cba76b-fee7-4bca-b064-ebe408815c10",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5aVWaQAeVunbgYCh",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract Support Data",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Urgency": {
+      "main": [
+        [
+          {
+            "node": "Technical Team Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Instant Response (Low/Medium)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        []
+      ]
+    },
+    "VIP Support Form": {
+      "main": [
+        [
+          {
+            "node": "Generate Ticket ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Support Data": {
+      "main": [
+        [
+          {
+            "node": "Log to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Route by Urgency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Ticket ID": {
+      "main": [
+        [
+          {
+            "node": "Add Timestamp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Timestamp": {
+      "main": [
+        [
+          {
+            "node": "Extract Support Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Technical Team Alert": {
+      "main": [
+        [
+          {
+            "node": "User Confirmation (High)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7a7f2947-3cf4-408b-9925-21286fef0541",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5c481605675c71c236103d564e4ec53aae4264570f6ab350abda482ff7142754"
+  },
+  "id": "Ok70alyZgBrF81Ru",
+  "tags": []
+}
